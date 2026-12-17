@@ -1,0 +1,9 @@
+ACESSO AO SISTEMA
+Endereco:      http://localhost:3000
+Utilizador:    admin@triunfo.ao
+Palavra-passe: Triunfo3644!Adm
+
+1) Abra o Docker Desktop e espere ficar "Running".
+2) Primeira vez (apaga a versao antiga e os dados): duplo clique em INICIAR_DO_ZERO.bat
+3) Nos dias seguintes: duplo clique em INICIAR.bat (mantem os dados). PARAR.bat desliga.
+Depois de entrar, mude a palavra-passe em "Alterar palavra-passe".

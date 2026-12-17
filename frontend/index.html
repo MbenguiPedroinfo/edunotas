@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>EduNotas | Gestão Escolar</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginView" class="login-shell">
+  <form id="loginForm" class="login-card">
+    <img id="loginEmblem" class="login-emblem" src="/img/insignia.png" alt="Insígnia">
+    <p class="eyebrow">PLATAFORMA DE GESTÃO ESCOLAR</p>
+    <h1 id="loginSchool">EduNotas</h1>
+    <p class="muted">Entre com as suas credenciais para continuar.</p>
+    <label class="form-label">Utilizador ou e-mail</label>
+    <input class="form-control mb-3" type="text" name="email" required autocomplete="username" autocapitalize="none">
+    <label class="form-label">Palavra-passe</label>
+    <input class="form-control mb-3" type="password" name="password" required autocomplete="current-password">
+    <button class="btn btn-primary w-100" type="submit">Entrar na plataforma</button>
+    <div id="loginError" class="error-text mt-3"></div>
+    <small class="muted d-block mt-4">Acesso reservado a utilizadores autorizados.</small>
+  </form>
+</div>
+
+<!-- ============ APLICAÇÃO ============ -->
+<div id="appView" class="app-shell d-none">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><img class="brand-emblem" id="brandEmblem" src="/img/insignia.png" alt=""><div><b>EduNotas</b><small id="brandSchool">Gestão Académica</small></div></div>
+    <nav id="nav">
+      <button class="nav-item active" data-page="dashboard" data-roles="admin,director,secretary,teacher">▦ <span>Painel inicial</span></button>
+      <button class="nav-item" data-page="students" data-roles="admin,director,secretary,teacher">♙ <span>Alunos</span></button>
+      <button class="nav-item" data-page="classes" data-roles="admin,director,secretary">▤ <span>Turmas</span></button>
+      <button class="nav-item" data-page="subjects" data-roles="admin">▣ <span>Disciplinas</span></button>
+      <button class="nav-item" data-page="grades" data-roles="admin,teacher">✎ <span>Lançar notas</span></button>
+      <button class="nav-item" data-page="reports" data-roles="admin,director,secretary,teacher">▥ <span>Pautas e relatórios</span></button>
+      <button class="nav-item" data-page="users" data-roles="admin">♧ <span>Utilizadores</span></button>
+      <button class="nav-item" data-page="settings" data-roles="admin">⚙ <span>Definições da escola</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <span id="sideName">Utilizador</span><small id="sideRole">Perfil</small>
+      <div class="d-flex gap-2 mt-3 flex-wrap">
+        <button id="pwBtn" class="btn btn-outline-light btn-sm">Alterar palavra-passe</button>
+        <button id="logoutBtn" class="btn btn-outline-light btn-sm">Terminar sessão</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <button id="menuToggle" class="menu-toggle" aria-label="Menu">☰</button>
+      <div><div class="eyebrow" id="topSchool">ÁREA DE TRABALHO</div><h2 id="pageTitle">Painel inicial</h2></div>
+      <div class="user-chip"><span class="user-dot"></span><span id="topName">Utilizador</span></div>
+    </header>
+
+    <div class="page-content">
+
+      <!-- Painel -->
+      <section id="page-dashboard" class="page">
+        <div class="section-head">
+          <div><p class="eyebrow">RESUMO DA INSTITUIÇÃO</p><h1>Olá, <span id="welcomeName">utilizador</span> 👋</h1><p class="muted" id="dashYear">Acompanhe o aproveitamento num só lugar.</p></div>
+          <div><label class="form-label">Período</label>
+            <select id="dashPeriod" class="form-select"><option value="1">1.º Trimestre</option><option value="2">2.º Trimestre</option><option value="3">3.º Trimestre</option><option value="final" selected>Final do ano</option></select></div>
+        </div>
+        <div class="stats-grid">
+          <article class="stat"><span>Alunos</span><strong id="statStudents">0</strong><small>Total de estudantes</small></article>
+          <article class="stat"><span>Turmas</span><strong id="statClasses">0</strong><small>Turmas em acompanhamento</small></article>
+          <article class="stat"><span>Nível de aproveitamento</span><strong id="statPass">—</strong><small id="statPassSub">Alunos aprovados</small></article>
+          <article class="stat star"><span>★ Melhor aluno</span><strong id="statBest" class="best-name">—</strong><small id="statBestSub">Sem dados no período</small></article>
+        </div>
+        <div class="row g-3">
+          <div class="col-lg-7"><div class="panel h-100"><h3>Aproveitamento por turma</h3><div id="barsClass" class="bars"></div></div></div>
+          <div class="col-lg-5"><div class="panel h-100"><h3>Quadro de honra</h3><div id="honorList"></div></div></div>
+          <div class="col-12"><div class="panel"><h3>Aproveitamento por disciplina</h3><div id="barsSubject" class="bars"></div></div></div>
+        </div>
+      </section>
+
+      <!-- Alunos -->
+      <section id="page-students" class="page d-none">
+        <div class="section-head"><div><h1>Alunos</h1><p class="muted">Cadastro e consulta dos estudantes.</p></div>
+          <div class="d-flex gap-2 flex-wrap" data-roles="admin,secretary"><button class="btn btn-outline-primary" id="importBtn">Importar lista</button><button class="btn btn-primary" id="newStudentBtn">+ Novo aluno</button></div></div>
+        <div class="panel">
+          <div class="filters two"><div><label class="form-label">Turma</label><select id="studentFilterClass" class="form-select"></select></div><div><label class="form-label">Pesquisar</label><input id="studentSearch" class="form-control" placeholder="Nome ou nº de processo"></div></div>
+          <div class="table-responsive"><table class="table"><thead><tr><th>Nº processo</th><th>Nome</th><th>Sexo</th><th>Turma</th><th class="act-col" data-roles="admin,secretary"></th></tr></thead><tbody id="studentsTable"></tbody></table></div>
+        </div>
+      </section>
+
+      <!-- Turmas -->
+      <section id="page-classes" class="page d-none">
+        <div class="section-head"><div><h1>Turmas</h1><p class="muted">Organização por classe, curso e opção.</p></div><button class="btn btn-primary" data-roles="admin" id="newClassBtn">+ Nova turma</button></div>
+        <div class="panel table-responsive"><table class="table"><thead><tr><th>Turma</th><th>Classe</th><th>Turma</th><th>Curso</th><th>Opção</th><th>Alunos</th><th data-roles="admin"></th></tr></thead><tbody id="classesTable"></tbody></table></div>
+      </section>
+
+      <!-- Disciplinas -->
+      <section id="page-subjects" class="page d-none">
+        <div class="section-head"><div><h1>Disciplinas</h1><p class="muted">Disciplinas leccionadas.</p></div><button class="btn btn-primary" id="newSubjectBtn">+ Nova disciplina</button></div>
+        <div class="panel table-responsive"><table class="table"><thead><tr><th>Disciplina</th><th>Sigla (opcional)</th><th></th></tr></thead><tbody id="subjectsTable"></tbody></table></div>
+      </section>
+
+      <!-- Lançar notas -->
+      <section id="page-grades" class="page d-none">
+        <div class="section-head"><div><h1>Lançamento de notas</h1><p class="muted">Introduza MAC, NPP e NPT de cada aluno e guarde de uma só vez.</p></div></div>
+        <div class="panel">
+          <div class="filters"><div><label class="form-label">Turma</label><select id="gradeClass" class="form-select"></select></div>
+            <div><label class="form-label">Disciplina</label><select id="gradeSubject" class="form-select"></select></div>
+            <div><label class="form-label">Período</label><select id="gradeTrimester" class="form-select"><option value="1">1.º Trimestre</option><option value="2">2.º Trimestre</option><option value="3">3.º Trimestre</option><option value="rec">Recurso (REC)</option></select></div>
+            <button id="loadGradeStudents" class="btn btn-primary">Carregar alunos</button></div>
+          <div id="gradeNote" class="note-info">Notas de 0 a 20. MT = (MAC + NPP + NPT) ÷ 3. Uma nota em branco conta como 0 no cálculo. Use <b>Enter</b> para passar ao aluno seguinte.</div>
+          <div id="gradeLocked" class="note-warn d-none">🔒 Este período está fechado para lançamento. Contacte a administração para o reabrir.</div>
+          <div class="table-responsive"><table class="table grade-table"><thead id="gradesHead"></thead><tbody id="gradesTable"><tr><td colspan="7" class="muted">Seleccione os filtros e carregue os alunos.</td></tr></tbody></table></div>
+          <div class="save-bar d-none" id="saveBar"><span id="dirtyInfo" class="muted">Sem alterações por guardar.</span><button id="saveAllBtn" class="btn btn-primary">Guardar todas as notas</button></div>
+        </div>
+      </section>
+
+      <!-- Pautas -->
+      <section id="page-reports" class="page d-none">
+        <div class="section-head"><div><h1>Pautas e relatórios</h1><p class="muted">Mini-pautas trimestrais, mini-pauta anual e pauta geral da turma.</p></div></div>
+        <div class="panel no-print">
+          <div class="filters"><div><label class="form-label">Turma</label><select id="reportClass" class="form-select"></select></div>
+            <div id="reportSubjectBox"><label class="form-label">Disciplina</label><select id="reportSubject" class="form-select"></select></div>
+            <div><label class="form-label">Tipo de pauta</label><select id="reportType" class="form-select"></select></div>
+            <button id="generateReport" class="btn btn-primary">Gerar pauta</button></div>
+          <div class="d-flex gap-2 flex-wrap d-none" id="reportActions">
+            <button class="btn btn-outline-primary" id="printBtn">🖨 Imprimir / Guardar PDF</button>
+            <button class="btn btn-outline-secondary" id="csvBtn">⬇ Exportar para Excel (CSV)</button></div>
+        </div>
+        <div class="sheet-scroll"><div id="sheetWrap"></div></div>
+      </section>
+
+      <!-- Utilizadores -->
+      <section id="page-users" class="page d-none">
+        <div class="section-head"><div><h1>Utilizadores e professores</h1><p class="muted">Cada professor tem a sua conta e só vê as turmas e disciplinas que lhe forem atribuídas.</p></div><button class="btn btn-primary" id="newUserBtn">+ Novo utilizador</button></div>
+        <div class="panel table-responsive"><table class="table"><thead><tr><th>Nome</th><th>Utilizador</th><th>Perfil</th><th>Estado</th><th></th></tr></thead><tbody id="usersTable"></tbody></table></div>
+        <div class="panel mt-3"><h3>Atribuir professor a turma e disciplina</h3>
+          <div class="filters"><select id="assignTeacher" class="form-select"></select><select id="assignClass" class="form-select"></select><select id="assignSubject" class="form-select"></select><button id="assignBtn" class="btn btn-primary">Atribuir</button></div>
+          <div id="assignmentsList" class="mt-3"></div></div>
+        <div class="panel mt-3"><h3>Níveis de acesso</h3>
+          <div class="table-responsive"><table class="table access-table"><thead><tr><th>Perfil</th><th>O que pode fazer</th></tr></thead><tbody>
+            <tr><td><b>Administrador</b></td><td>Tudo: utilizadores, turmas, disciplinas, alunos, notas, pautas, definições e abertura/fecho de trimestres.</td></tr>
+            <tr><td><b>Direcção</b></td><td>Consulta (só leitura) o painel, todas as pautas e o aproveitamento de toda a escola.</td></tr>
+            <tr><td><b>Secretaria</b></td><td>Gere alunos (registo, importação, transferência) e consulta/imprime todas as pautas. Não lança notas.</td></tr>
+            <tr><td><b>Professor</b></td><td>Lança notas e imprime a mini-pauta apenas das turmas/disciplinas que lhe foram atribuídas.</td></tr></tbody></table></div></div>
+      </section>
+
+      <!-- Definições -->
+      <section id="page-settings" class="page d-none">
+        <div class="section-head"><div><h1>Definições da escola</h1><p class="muted">Dados que aparecem no cabeçalho de todas as pautas.</p></div></div>
+        <form id="settingsForm" class="row g-3">
+          <div class="col-lg-7"><div class="panel">
+            <h3>Cabeçalho oficial</h3>
+            <label class="form-label">País</label><input name="country_line" class="form-control mb-3" required>
+            <label class="form-label">Governo provincial</label><input name="province_line" class="form-control mb-3" required>
+            <label class="form-label">Gabinete / Direcção provincial</label><input name="office_line" class="form-control mb-3" required>
+            <label class="form-label">Nome da escola</label><input name="school_name" class="form-control mb-3" required>
+            <div class="row g-3"><div class="col-sm-6"><label class="form-label">Cargo de quem assina</label><input name="director_title" class="form-control" required></div>
+              <div class="col-sm-6"><label class="form-label">Nome do Director</label><input name="director_name" class="form-control" required></div></div>
+          </div></div>
+          <div class="col-lg-5"><div class="panel mb-3">
+            <h3>Ano lectivo e regras</h3>
+            <label class="form-label">Ano lectivo</label><input name="academic_year" class="form-control mb-3" placeholder="2026/2027" required pattern="\d{4}/\d{4}">
+            <div class="row g-3"><div class="col-6"><label class="form-label">Nota mínima</label><input name="pass_mark" type="number" step="0.5" min="1" max="20" class="form-control" required></div>
+              <div class="col-6"><label class="form-label">Negativas permitidas</label><input name="max_negatives" type="number" min="0" max="20" class="form-control" required></div></div>
+            <small class="muted d-block mt-2">No fim do ano o aluno é <b>reprovado</b> se tiver mais negativas (MFD abaixo da nota mínima, após recurso) do que o permitido.</small>
+          </div>
+          <div class="panel mb-3"><h3>Lançamento de notas</h3><p class="muted small">Feche um período para impedir que os professores alterem notas. A administração pode sempre lançar.</p>
+            <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="t1_open" id="t1_open"><label class="form-check-label" for="t1_open">1.º Trimestre aberto</label></div>
+            <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="t2_open" id="t2_open"><label class="form-check-label" for="t2_open">2.º Trimestre aberto</label></div>
+            <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="t3_open" id="t3_open"><label class="form-check-label" for="t3_open">3.º Trimestre aberto</label></div>
+            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="rec_open" id="rec_open"><label class="form-check-label" for="rec_open">Recurso aberto</label></div></div>
+          <div class="panel"><h3>Insígnia / brasão</h3><div class="d-flex align-items-center gap-3"><img id="emblemPreview" class="emblem-preview" src="/img/insignia.png" alt="">
+            <div><input type="file" id="emblemFile" accept="image/png,image/jpeg,image/webp" class="form-control form-control-sm mb-2"><button type="button" id="emblemReset" class="btn btn-sm btn-outline-secondary">Usar a predefinida</button></div></div>
+            <small class="muted d-block mt-2">PNG com fundo transparente, até 600 KB.</small></div>
+          </div>
+          <div class="col-12"><button class="btn btn-primary">Guardar definições</button></div>
+        </form>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ============ MODAIS ============ -->
+<div class="modal fade" id="studentModal"><div class="modal-dialog"><form id="studentForm" class="modal-content">
+  <div class="modal-header"><h5 id="studentModalTitle">Novo aluno</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><input type="hidden" name="id">
+    <label class="form-label">Nome completo</label><input name="full_name" class="form-control mb-3" required>
+    <label class="form-label">Nº de processo <small class="muted">(deixe em branco para gerar automaticamente)</small></label><input name="student_number" class="form-control mb-3">
+    <div class="row g-3"><div class="col-6"><label class="form-label">Sexo</label><select name="gender" class="form-select" required><option value="">Seleccione...</option><option value="M">Masculino</option><option value="F">Feminino</option></select></div>
+      <div class="col-6"><label class="form-label">Turma</label><select name="class_id" id="studentClass" class="form-select" required></select></div></div></div>
+  <div class="modal-footer"><button class="btn btn-primary">Guardar</button></div></form></div></div>
+
+<div class="modal fade" id="importModal"><div class="modal-dialog"><form id="importForm" class="modal-content">
+  <div class="modal-header"><h5>Importar lista de alunos</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><label class="form-label">Turma</label><select name="class_id" id="importClass" class="form-select mb-3" required></select>
+    <label class="form-label">Lista (um aluno por linha)</label>
+    <textarea name="text" rows="9" class="form-control" placeholder="Aida Maria Tximpi;F&#10;Alfredo Francisco António;M" required></textarea>
+    <small class="muted">Formato: <b>Nome completo;M</b> ou <b>;F</b>. Pode copiar a coluna de nomes do Excel. Nomes repetidos na turma são ignorados e os números de processo são gerados automaticamente.</small></div>
+  <div class="modal-footer"><button class="btn btn-primary">Importar</button></div></form></div></div>
+
+<div class="modal fade" id="classModal"><div class="modal-dialog"><form id="classForm" class="modal-content">
+  <div class="modal-header"><h5 id="classModalTitle">Nova turma</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><input type="hidden" name="id">
+    <div class="row g-3 mb-3"><div class="col-6"><label class="form-label">Classe</label><input name="year_level" class="form-control" placeholder="11.ª" required></div>
+      <div class="col-6"><label class="form-label">Turma</label><input name="section" class="form-control" placeholder="A"></div></div>
+    <label class="form-label">Curso</label><input name="course" class="form-control mb-3" placeholder="Formação de Professores do Ensino Primário">
+    <label class="form-label">Opção</label><input name="option_name" class="form-control mb-3" placeholder="Pré-Escolar">
+    <label class="form-label">Designação curta <small class="muted">(opcional; por defeito junta classe, curso e turma)</small></label><input name="name" class="form-control"></div>
+  <div class="modal-footer"><button class="btn btn-primary">Guardar</button></div></form></div></div>
+
+<div class="modal fade" id="subjectModal"><div class="modal-dialog"><form id="subjectForm" class="modal-content">
+  <div class="modal-header"><h5 id="subjectModalTitle">Nova disciplina</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><input type="hidden" name="id"><input name="name" class="form-control mb-3" placeholder="Nome da disciplina" required><input name="code" class="form-control" placeholder="Sigla (opcional, aparece nas pautas gerais)"></div>
+  <div class="modal-footer"><button class="btn btn-primary">Guardar</button></div></form></div></div>
+
+<div class="modal fade" id="userModal"><div class="modal-dialog"><form id="userForm" class="modal-content">
+  <div class="modal-header"><h5 id="userModalTitle">Criar utilizador</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><input type="hidden" name="id">
+    <label class="form-label">Nome completo</label><input name="name" class="form-control mb-3" required>
+    <label class="form-label">Utilizador ou e-mail <small class="muted">(usado para entrar)</small></label><input name="email" class="form-control mb-3" required autocapitalize="none">
+    <label class="form-label" id="userPwLabel">Palavra-passe provisória</label><input name="password" type="text" minlength="8" class="form-control mb-1" autocomplete="off" required>
+    <small class="muted d-block mb-3">Mínimo 8 caracteres. O utilizador será obrigado a escolher uma nova no primeiro acesso.</small>
+    <label class="form-label">Perfil</label><select name="role" class="form-select mb-3"><option value="teacher">Professor</option><option value="secretary">Secretaria</option><option value="director">Direcção</option><option value="admin">Administrador</option></select>
+    <div class="form-check form-switch" id="userActiveBox"><input class="form-check-input" type="checkbox" name="active" id="userActive" checked><label class="form-check-label" for="userActive">Conta activa</label></div></div>
+  <div class="modal-footer"><button class="btn btn-primary">Guardar</button></div></form></div></div>
+
+<div class="modal fade" id="pwModal" data-bs-backdrop="static" data-bs-keyboard="false"><div class="modal-dialog"><form id="pwForm" class="modal-content">
+  <div class="modal-header"><h5 id="pwTitle">Alterar palavra-passe</h5><button type="button" class="btn-close" id="pwClose" data-bs-dismiss="modal"></button></div>
+  <div class="modal-body"><p class="muted d-none" id="pwForced">Por segurança, escolha uma palavra-passe pessoal antes de continuar.</p>
+    <label class="form-label">Palavra-passe actual</label><input type="password" name="current" class="form-control mb-3" required autocomplete="current-password">
+    <label class="form-label">Nova palavra-passe</label><input type="password" name="password" minlength="8" class="form-control mb-3" required autocomplete="new-password">
+    <label class="form-label">Repetir nova palavra-passe</label><input type="password" name="password2" minlength="8" class="form-control" required autocomplete="new-password"></div>
+  <div class="modal-footer"><button class="btn btn-primary">Guardar nova palavra-passe</button></div></form></div></div>
+
+<div id="toast" class="toast-msg"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>
